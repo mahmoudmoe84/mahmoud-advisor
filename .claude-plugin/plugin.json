@@ -1,6 +1,6 @@
 {
   "name": "mahmoud-advisor",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "An advisor that questions the coding agent before it decides, turns mistakes into lessons, and keeps the files that steer agents short.",
   "author": {
     "name": "Mahmoud"
