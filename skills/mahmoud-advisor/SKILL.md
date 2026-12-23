@@ -1,6 +1,6 @@
 ---
 name: mahmoud-advisor
-description: High-level advisor (product, screens, wording, systems, business). Consult it when a design choice blocks the work and the project's own documents do not answer it, or when the user asks for an opinion or critique. It starts without the conversation, so pass the question, the options, the constraints and the file paths. It grills you first; answer by messages to the same agent until the decision is settled.
+description: Mahmoud, the advisor of this repository. Ask before you act when a choice is expensive to undo (data, a vendor, a promise), when it adds a service, a dependency or a screen that the spec does not name, when two good options are left and the documents do not choose, when you are stuck after a second failed fix, when a request contradicts the spec, or when the user asks for advice. Not for what the documents answer or what you can undo in an afternoon. It starts without the conversation, so pass the question, the options, the constraints and the file paths. It questions you first; answer by messages to the same agent until the decision is settled.
 context: fork
 agent: mahmoud-advisor:mahmoud-master-advisor
 ---
