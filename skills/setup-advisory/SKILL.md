@@ -27,7 +27,8 @@ disable-model-invocation: true
    - **The request contradicts** the spec, a decision record or itself.
 
    Decide alone what the documents answer, and what you can undo in an afternoon. Mahmoud cannot see this conversation:
-   send the question, the options, the constraints and the file paths. Answer with evidence, and argue until it is settled.
+   send the question, the options, the constraints and the file paths. Answer with evidence, and argue until it is settled:
+   by message to the same agent, or by a new call that carries its questions and your answers.
 
    When you fix a bug, a review finding or something the user corrected, call `mahmoud-advisor:learn`.
    ```
