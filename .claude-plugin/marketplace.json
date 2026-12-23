@@ -1,0 +1,14 @@
+{
+  "name": "mahmoud",
+  "description": "Mahmoud's plugins for Claude Code",
+  "owner": {
+    "name": "Mahmoud"
+  },
+  "plugins": [
+    {
+      "name": "mahmoud-advisor",
+      "source": "./",
+      "description": "An advisor that questions the coding agent before it decides, turns mistakes into lessons, and keeps the files that steer agents short."
+    }
+  ]
+}
