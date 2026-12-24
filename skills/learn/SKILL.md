@@ -6,6 +6,9 @@ description: Turn a mistake into a lasting lesson. Use when a bug was found and 
 One mistake, one **lesson**, one home, and a pointer where another file needs it. A lesson changes what the next agent
 does. Without that, it is a diary.
 
+Lessons belong to **the project that you work in**. Each file named here is that project's own. Never write a lesson into
+this skill or its plugin, and never carry one from another project.
+
 ## 1. Find the cause
 
 Say what happened, in one sentence, with the evidence: the commit, the failing test or the user's words. Then ask why

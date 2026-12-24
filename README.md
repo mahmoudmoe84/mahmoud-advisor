@@ -27,6 +27,9 @@ These run only in a project that has `docs/agents/advisor.md`, which `setup-advi
 | A reply that admits a mistake is sent back once when `learn` did not run and `LEARNING.md` did not change | At the end of a reply | It reads the agent's own words, so it misses a mistake that the agent does not admit. Fixed bugs are covered only by the rule in `AGENTS.md`. It needs `python3` |
 | A folder with older rules than `origin/develop` or the default branch is reported | At the start of a session | It compares with the last fetch |
 
+Lessons stay in the project where they happened, in its own files. The plugin holds only the method, so nothing from one
+project reaches another.
+
 The first two checks read English and Arabic. For another language, add its words to `hooks/before-reply.py`; the rules in
 `AGENTS.md` work in every language.
 
