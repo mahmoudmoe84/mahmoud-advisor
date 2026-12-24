@@ -30,8 +30,8 @@ These run only in a project that has `docs/agents/advisor.md`, which `setup-advi
 Lessons stay in the project where they happened, in its own files. The plugin holds only the method, so nothing from one
 project reaches another.
 
-The first two checks read English and Arabic. For another language, add its words to `hooks/before-reply.py`; the rules in
-`AGENTS.md` work in every language.
+The first two checks read English and Arabic. The rules in `AGENTS.md` work in every language. For another language, open
+an issue with the words that your agent uses.
 
 At the start of a session, a small check asks if you want to prune when `AGENTS.md`, `CLAUDE.md` or `LEARNING.md` is over
 50 lines, or `CODING_STANDARDS.md` over 1,000. It is silent in a project that has no `LEARNING.md`.

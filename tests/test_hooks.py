@@ -94,14 +94,18 @@ class Learn(HookCase):
 
     def test_an_admitted_mistake_goes_back(self):
         for reply in (self.SORRY, "I also got the total wrong.", "You were right and I was wrong.",
-                      "I misread your answer.", "دي غلطتي، وصلحتها."):
+                      "I misread your answer.", "دي غلطتي، وصلحتها.", "I made one small mistake in the count.",
+                      "I merged it by mistake before the tests ended.", "I gave you the wrong order earlier.", "One part is not verified yet: I merged it by mistake.",
+                      "This closes the gap that I wrongly called covered.", "It failed because I forgot to rebuild.",
+                      "The link was only in the text, so I missed it.", "غلطة مني واتصلحت."):
             code, said = self.sent(reply)
             self.assertEqual(code, 2, reply)
             self.assertIn("mahmoud-advisor:learn", said)
             self.assertNotIn("asks the owner", said)
 
     def test_these_are_no_admissions(self):
-        for reply in ("The ones that I missed are listed.", "I should have a result soon.", "It was not my mistake.",
+        for reply in ("The designer said that it was enough, and that was wrong.", "لو ضغطت بالغلط مش هتخرج.",
+                      "The ones that I missed are listed.", "I should have a result soon.", "It was not my mistake.",
                       'You wrote "my mistake" there.', "> my mistake", "```\nmy mistake\n```", "All tests pass."):
             self.assertEqual(self.sent(reply)[0], 0, reply)
 

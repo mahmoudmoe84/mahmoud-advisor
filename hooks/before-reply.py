@@ -20,11 +20,14 @@ ASKS = re.compile(r"[^.!?؟\n]*[?؟]")
 DECIDES = re.compile(r"\b(approve|approval|which (one|option)|option [A-D1-4]|[A-D] \(recommended|cap|budget)\b", re.I)
 RECOMMENDS = re.compile(r"\brecommend(ed|ation|s)?\b|\bmy advice\b|التوصية|أوصي|موصى به", re.I)
 
-# "I missed" and "I should have" stay out: in real replies they were mostly no mistakes.
+# Each phrase names the speaker, so that a report on another's mistake passes. Leave a phrase out only when real replies
+# show that it stops for nothing, as "I should have", "I missed the ..." and "بالغلط" did.
 ADMITS = re.compile(
     r"\bmy (own )?(mistake|error|fault)\b|\bI was wrong\b|\bI (also )?got [^.\n]{1,40}\bwrong\b|\bI misread\b"
-    r"|(?<!\w)(غلطتي|خطئي|غلطت|أخطأت|كنت غلطان)(?!\w)", re.I)
-DENIES = re.compile(r"\b(not|isn't|wasn't|if|whether)\b[^.\n]{0,20}$", re.I)
+    r"|\bI made (a|an|one|two|another) ([\w-]+ ){0,2}(mistake|error)s?\b|\bI [^.\n]{1,40}\bby mistake\b"
+    r"|\bI (told|gave) you [^.\n]{0,60}\bwrong\b|\bI (wrongly|mistakenly|forgot)\b|\bI missed it\b"
+    r"|(?<!\w)(غلطتي|خطئي|غلطت|أخطأت|كنت غلطان|غلطة مني)(?!\w)", re.I)
+DENIES = re.compile(r"\b(not|isn't|wasn't|if|whether)\b[^.:;\n]{0,20}$", re.I)
 QUOTED = re.compile(r"\"[^\"\n]*\"|“[^”\n]*”|«[^»\n]*»|`[^`\n]*`")
 WRITES = re.compile(r">|write|sed -i|tee|patch", re.I)
 
