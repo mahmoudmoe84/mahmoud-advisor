@@ -21,7 +21,7 @@ def tool(name, **given):
 ADVISOR = tool("Skill", skill="mahmoud-advisor:mahmoud-advisor")
 
 
-class AdvisorFirst(unittest.TestCase):
+class HookCase(unittest.TestCase):
     def run_hook(self, reply=ASK, rows=(), prepared=True, **event):
         with tempfile.TemporaryDirectory() as project:
             if prepared:
@@ -31,9 +31,11 @@ class AdvisorFirst(unittest.TestCase):
                 out.write("\n".join(json.dumps(row) for row in rows) + "\nnot json\n")
             given = {"hook_event_name": "Stop", "transcript_path": project + "/t.jsonl",
                      "last_assistant_message": reply, **event}
-            return subprocess.run([sys.executable, "-I", HOOKS + "/advisor-first.py"], input=json.dumps(given), text=True,
+            return subprocess.run([sys.executable, "-I", HOOKS + "/before-reply.py"], input=json.dumps(given), text=True,
                                   capture_output=True, env={**os.environ, "CLAUDE_PROJECT_DIR": project})
 
+
+class AdvisorFirst(HookCase):
     def test_a_decision_goes_back_with_the_reason(self):
         result = self.run_hook(rows=[user("go")])
         self.assertEqual(result.returncode, 2)
@@ -79,6 +81,45 @@ class AdvisorFirst(unittest.TestCase):
 
     def test_a_broken_input_never_holds_a_session(self):
         self.assertEqual(self.run_hook(transcript_path="/nowhere").returncode, 0)
+
+
+
+class Learn(HookCase):
+    """The same runner; a reply that admits a mistake."""
+    SORRY = "The count was wrong. That was my mistake."
+
+    def sent(self, reply=SORRY, rows=(), **event):
+        result = self.run_hook(reply, [user("go"), *rows], **event)
+        return result.returncode, result.stderr
+
+    def test_an_admitted_mistake_goes_back(self):
+        for reply in (self.SORRY, "I also got the total wrong.", "You were right and I was wrong.",
+                      "I misread your answer.", "دي غلطتي، وصلحتها."):
+            code, said = self.sent(reply)
+            self.assertEqual(code, 2, reply)
+            self.assertIn("mahmoud-advisor:learn", said)
+            self.assertNotIn("asks the owner", said)
+
+    def test_these_are_no_admissions(self):
+        for reply in ("The ones that I missed are listed.", "I should have a result soon.", "It was not my mistake.",
+                      'You wrote "my mistake" there.', "> my mistake", "```\nmy mistake\n```", "All tests pass."):
+            self.assertEqual(self.sent(reply)[0], 0, reply)
+
+    def test_a_recorded_lesson_passes(self):
+        for call in (tool("Skill", skill="mahmoud-advisor:learn"), tool("Edit", file_path="/p/LEARNING.md"),
+                     tool("Bash", command="echo '- x' >> LEARNING.md")):
+            self.assertEqual(self.sent(rows=[call])[0], 0)
+
+    def test_reading_the_lessons_is_not_recording_one(self):
+        self.assertEqual(self.sent(rows=[tool("Bash", command="cat LEARNING.md")])[0], 2)
+
+    def test_both_messages_come_together_and_the_lesson_first(self):
+        code, said = self.sent(self.SORRY + " I recommend A.\n\nDo you choose A or B?")
+        self.assertEqual(code, 2)
+        self.assertLess(said.index("admits a mistake"), said.index("asks the owner"))
+
+    def test_the_advisor_is_no_lesson(self):
+        self.assertEqual(self.sent(rows=[ADVISOR])[0], 2)
 
 
 class SteeringBehind(unittest.TestCase):

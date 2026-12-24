@@ -10,8 +10,17 @@ disable-model-invocation: true
    look that they want.
 3. **Write `docs/agents/advisor.md`** in under 700 words: the business, the system, the design in force, the owner's
    taste and decisions. Date each fact, and write *unknown* where nobody knows.
-4. **Write `LEARNING.md`** with its title and a `Pruned:` line that holds today's date and the count of the
-   decision records, as `folder/=count`.
+4. **Write `LEARNING.md`** with its title, a `Pruned:` line that holds today's date and the count of the decision
+   records, as `folder/=count`, and this text. If the file is there, add only what is missing.
+
+   ```markdown
+   A waiting list. Each line is a mistake that happened once: the date, the lesson and the evidence. If a test can catch
+   it now, write the test and no line. If it happens again, it moves to a test, `CODING_STANDARDS.md`, `AGENTS.md` or a
+   decision record, and the line goes.
+
+   The skill `mahmoud-advisor:learn` finds the place. If it is not installed, find the cause and add the line here.
+   ```
+
 5. **Add this block to `AGENTS.md`**, word for word. Without an `AGENTS.md`, create it, and import it from `CLAUDE.md`
    with the line `@AGENTS.md`. A pointer to an advisor that is there already goes.
 
@@ -34,13 +43,16 @@ disable-model-invocation: true
    Decide alone what the documents answer, and what you can undo in an afternoon. Answer the advisor's questions with
    evidence, and argue until it is settled.
 
-   When you fix a bug, a review finding or something the user corrected, call `mahmoud-advisor:learn`.
+   **Before you end a turn in which you fixed a bug or a review finding, or the user corrected you, call
+   `mahmoud-advisor:learn`.** It finds the lesson's home: a test, the coding standards, this file, a decision record, or a
+   line in `LEARNING.md`.
    ```
 
 6. **Look for a rule that says the opposite**, such as "this goes to the owner, not to the advisor", and correct it.
 7. **Tell the user** that the plugin now checks this in the project: a decision question that the advisor has not seen is
-   sent back once, and a folder with old rules is reported when a session starts.
+   sent back once, a reply that admits a mistake with no lesson recorded is sent back once, and a folder with old rules
+   is reported when a session starts.
 
-A project that was set up before this version needs steps 5 and 6 only.
+A project that was set up before this version needs steps 4 to 6 only.
 
 Show the user each file before you write it.

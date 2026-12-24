@@ -24,7 +24,11 @@ These run only in a project that has `docs/agents/advisor.md`, which `setup-advi
 | Check | When | Limit |
 |---|---|---|
 | A decision question that the advisor has not seen is sent back once | At the end of a reply, and before a question dialog | It reads the wording, so it can miss one or stop for nothing. It does not see if the advice was used. It needs `python3` |
+| A reply that admits a mistake is sent back once when `learn` did not run and `LEARNING.md` did not change | At the end of a reply | It reads the agent's own words, so it misses a mistake that the agent does not admit. Fixed bugs are covered only by the rule in `AGENTS.md`. It needs `python3` |
 | A folder with older rules than `origin/develop` or the default branch is reported | At the start of a session | It compares with the last fetch |
+
+The first two checks read English and Arabic. For another language, add its words to `hooks/before-reply.py`; the rules in
+`AGENTS.md` work in every language.
 
 At the start of a session, a small check asks if you want to prune when `AGENTS.md`, `CLAUDE.md` or `LEARNING.md` is over
 50 lines, or `CODING_STANDARDS.md` over 1,000. It is silent in a project that has no `LEARNING.md`.

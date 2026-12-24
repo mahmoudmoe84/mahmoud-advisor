@@ -1,21 +1,32 @@
 #!/usr/bin/env python3
-"""Stop, and PreToolUse on AskUserQuestion: a decision goes to the advisor before it goes to the owner.
+"""Two checks on what the agent is about to say. Each sends the agent back once for a reply.
+
+1. Stop, and PreToolUse on AskUserQuestion: a decision goes to the advisor before it goes to the owner.
+2. Stop: a reply that admits a mistake needs the learn skill, or a change to LEARNING.md.
 
 Works only in a project that setup-advisory prepared (docs/agents/advisor.md). It reads the wording, so it can miss a
-question or stop for nothing. It shows that the advisor was called, not that its advice was used. It sends the agent
-back once for each reply, and any problem of its own lets the reply through.
+case or stop for nothing. It shows that a skill was called, not that its result was used. A mistake that the agent does
+not admit passes. Any problem of its own lets the reply through.
 """
 import json
 import os
 import re
 import sys
 
-# A call to the advisor counts for the message that it was made in, and for the user's next two.
+# A call to the advisor or to learn counts for the message that it was made in, and for the user's next two.
 USER_MESSAGES = 3
 
 ASKS = re.compile(r"[^.!?؟\n]*[?؟]")
 DECIDES = re.compile(r"\b(approve|approval|which (one|option)|option [A-D1-4]|[A-D] \(recommended|cap|budget)\b", re.I)
 RECOMMENDS = re.compile(r"\brecommend(ed|ation|s)?\b|\bmy advice\b|التوصية|أوصي|موصى به", re.I)
+
+# "I missed" and "I should have" stay out: in real replies they were mostly no mistakes.
+ADMITS = re.compile(
+    r"\bmy (own )?(mistake|error|fault)\b|\bI was wrong\b|\bI (also )?got [^.\n]{1,40}\bwrong\b|\bI misread\b"
+    r"|(?<!\w)(غلطتي|خطئي|غلطت|أخطأت|كنت غلطان)(?!\w)", re.I)
+DENIES = re.compile(r"\b(not|isn't|wasn't|if|whether)\b[^.\n]{0,20}$", re.I)
+QUOTED = re.compile(r"\"[^\"\n]*\"|“[^”\n]*”|«[^»\n]*»|`[^`\n]*`")
+WRITES = re.compile(r">|write|sed -i|tee|patch", re.I)
 
 MARK = "the advisor has not seen it"
 BACK = (
@@ -25,10 +36,25 @@ BACK = (
     "short line that says so, and do not repeat the reply."
 )
 
+LEARN = (
+    "This reply admits a mistake, and no lesson is recorded. Call the skill mahmoud-advisor:learn now. If a subagent made "
+    "the mistake, you run it with its report. If there is no lesson to keep, end your turn with one short line that says "
+    "why, and do not repeat the reply."
+)
+
+
+def own_words(text):
+    text = re.sub(r"```.*?```", " ", text, flags=re.S)
+    return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith(">"))
+
+
+def admits_a_mistake(text):
+    text = QUOTED.sub(" ", own_words(text))
+    return any(not DENIES.search(text[:found.start()]) for found in ADMITS.finditer(text))
+
 
 def asks_for_a_decision(text):
-    text = re.sub(r"```.*?```", " ", text, flags=re.S)
-    text = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith(">"))
+    text = own_words(text)
     questions = ASKS.findall(text)
     if not questions:
         return False
@@ -49,24 +75,32 @@ def typed_by_the_user(row):
     return bool(text_of(row).strip()) and (not isinstance(origin, dict) or origin.get("kind") == "human")
 
 
-def calls_the_advisor(row):
+def tool_calls(row):
     if row.get("type") != "assistant" or row.get("isSidechain"):
-        return False
+        return []
     content = (row.get("message") or {}).get("content")
-    for part in content if isinstance(content, list) else []:
-        if part.get("type") != "tool_use":
-            continue
-        given = part.get("input") or {}
-        name = {"Skill": given.get("skill"), "Agent": given.get("subagent_type")}.get(part.get("name")) or ""
-        if name.endswith(("mahmoud-advisor", "mahmoud-master-advisor")):
-            return True
-    return False
+    parts = content if isinstance(content, list) else []
+    return [(part.get("name"), part.get("input") or {}) for part in parts if part.get("type") == "tool_use"]
 
 
-def advisor_was_asked(rows):
+def asks_the_advisor(name, given):
+    called = {"Skill": given.get("skill"), "Agent": given.get("subagent_type")}.get(name) or ""
+    return called.endswith(("mahmoud-advisor", "mahmoud-master-advisor"))
+
+
+def records_a_lesson(name, given):
+    if name == "Skill":
+        return (given.get("skill") or "").split(":")[-1] == "learn"
+    if name in ("Edit", "Write"):
+        return (given.get("file_path") or "").endswith("LEARNING.md")
+    command = given.get("command") or ""
+    return name == "Bash" and "LEARNING.md" in command and bool(WRITES.search(command))
+
+
+def done_lately(rows, wanted):
     seen = 0
     for row in reversed(rows):
-        if calls_the_advisor(row):
+        if any(wanted(name, given) for name, given in tool_calls(row)):
             return True
         if typed_by_the_user(row):
             seen += 1
@@ -101,19 +135,26 @@ def main():
     project = os.environ.get("CLAUDE_PROJECT_DIR") or event.get("cwd") or "."
     if event.get("stop_hook_active") or not os.path.isfile(os.path.join(project, "docs/agents/advisor.md")):
         return 0
-    if event.get("hook_event_name") == "PreToolUse":
-        asked = "\n".join(
+    dialog = event.get("hook_event_name") == "PreToolUse"
+    if dialog:
+        said = "\n".join(
             [q.get("question", "") + " " + " ".join(o.get("label", "") for o in q.get("options") or [])
              for q in (event.get("tool_input") or {}).get("questions") or []]
         )
     else:
-        asked = event.get("last_assistant_message") or ""
-    if not asks_for_a_decision(asked):
+        said = event.get("last_assistant_message") or ""
+    admits, asks = not dialog and admits_a_mistake(said), asks_for_a_decision(said)
+    if not admits and not asks:
         return 0
     rows = read(event["transcript_path"])
-    if advisor_was_asked(rows) or was_sent_back(rows):
+    back = []
+    if admits and not done_lately(rows, records_a_lesson):
+        back.append(LEARN)
+    if asks and not done_lately(rows, asks_the_advisor) and not was_sent_back(rows):
+        back.append(BACK)
+    if not back:
         return 0
-    print(BACK, file=sys.stderr)
+    print("\n\n".join(back), file=sys.stderr)
     return 2
 
 
