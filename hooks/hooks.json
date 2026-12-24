@@ -6,6 +6,27 @@
         "hooks": [
           { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/steering-size.sh", "timeout": 5 }
         ]
+      },
+      {
+        "matcher": "startup|clear",
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/steering-behind.sh", "timeout": 5 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "command -v python3 >/dev/null || exit 0; python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/advisor-first.py\"", "timeout": 10 }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          { "type": "command", "command": "command -v python3 >/dev/null || exit 0; python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/advisor-first.py\"", "timeout": 10 }
+        ]
       }
     ]
   }

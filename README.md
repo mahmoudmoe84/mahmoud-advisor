@@ -14,7 +14,17 @@ keep a project's lessons and rules in order.
 
 The agent works alone by default. It stops and asks before it acts when a choice is expensive to undo, when it adds
 something to run or to learn, when two good options are left, when it is stuck after a second failed fix, or when the
-request contradicts the spec. `setup-advisory` writes this list into the repository's `AGENTS.md`.
+request contradicts the spec. It also asks before it brings you a decision, so that you get fewer questions, each with a
+tested recommendation. `setup-advisory` writes this list into the repository's `AGENTS.md`.
+
+## What the plugin checks
+
+These run only in a project that has `docs/agents/advisor.md`, which `setup-advisory` writes.
+
+| Check | When | Limit |
+|---|---|---|
+| A decision question that the advisor has not seen is sent back once | At the end of a reply, and before a question dialog | It reads the wording, so it can miss one or stop for nothing. It does not see if the advice was used. It needs `python3` |
+| A folder with older rules than `origin/develop` or the default branch is reported | At the start of a session | It compares with the last fetch |
 
 At the start of a session, a small check asks if you want to prune when `AGENTS.md`, `CLAUDE.md` or `LEARNING.md` is over
 50 lines, or `CODING_STANDARDS.md` over 1,000. It is silent in a project that has no `LEARNING.md`.
@@ -29,7 +39,7 @@ claude plugin install mahmoud-advisor@mahmoud
 On the web or a phone, add this repository at claude.ai, *Customize > Plugins > Add marketplace*. An uploaded copy works too,
 and does not update by itself.
 
-Then run `/mahmoud-advisor:setup-advisory` once in each project. The advisor runs on the model that
+Then run `/mahmoud-advisor:setup-advisory` once in each project, and again after an update that adds rules. The advisor runs on the model that
 `agents/mahmoud-master-advisor.md` names. Change that line if your account does not have it.
 
 ## Beside other skills
